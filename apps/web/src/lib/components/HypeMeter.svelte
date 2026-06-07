@@ -1,18 +1,18 @@
 <script lang="ts">
-	/** A celebratory energy bar (0-100) that pulses when it jumps. */
+	/** A vibrant energy bar (0-100) that fills with the brand gradient. */
 	let { value = 30 }: { value?: number } = $props();
 	const clamped = $derived(Math.max(0, Math.min(100, value)));
 </script>
 
 <div class="w-full">
-	<div class="mb-1 flex justify-between text-xs text-slate-400">
-		<span>Hype</span>
-		<span>{Math.round(clamped)}%</span>
+	<div class="mb-2 flex items-end justify-between">
+		<span class="label">Hype level</span>
+		<span class="gradient-text font-mono text-2xl font-semibold">{Math.round(clamped)}</span>
 	</div>
-	<div class="h-3 w-full overflow-hidden rounded-full bg-slate-800">
+	<div class="h-3 w-full overflow-hidden rounded-full bg-surface-2">
 		<div
-			class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-pink-500 to-amber-400 transition-[width] duration-700 ease-out"
-			style="width:{clamped}%"
+			class="h-full rounded-full transition-[width] duration-700 ease-out"
+			style="width:{clamped}%; background-image: var(--gradient-brand); box-shadow: 0 0 16px -2px rgba(236,72,153,0.6)"
 		></div>
 	</div>
 </div>

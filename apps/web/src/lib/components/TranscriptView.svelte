@@ -15,19 +15,17 @@
 	});
 </script>
 
-<div
-	bind:this={container}
-	class="flex h-80 flex-col gap-2 overflow-y-auto rounded-lg bg-slate-900/60 p-4"
->
+<div bind:this={container} class="panel flex h-80 flex-col gap-2.5 overflow-y-auto p-5">
 	{#if turns.length === 0}
-		<p class="m-auto text-sm text-slate-500">The conversation transcript will appear here.</p>
+		<p class="m-auto text-sm text-faint">The conversation transcript will appear here.</p>
 	{/if}
 	{#each turns as turn (turn.id)}
 		<div class="flex {turn.role === 'user' ? 'justify-end' : 'justify-start'}">
 			<div
-				class="max-w-[80%] rounded-2xl px-3 py-2 text-sm {turn.role === 'user'
-					? 'bg-indigo-600 text-white'
-					: 'bg-slate-700 text-slate-100'} {turn.final ? '' : 'opacity-60'}"
+				class="max-w-[80%] rounded-2xl px-3.5 py-2 text-sm {turn.role === 'user'
+					? 'text-white'
+					: 'bg-surface-2 text-ink-soft'} {turn.final ? '' : 'opacity-60'}"
+				style={turn.role === 'user' ? 'background-image: var(--gradient-brand)' : ''}
 			>
 				{turn.text}
 			</div>

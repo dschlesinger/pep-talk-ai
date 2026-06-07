@@ -45,19 +45,16 @@
 	}
 </script>
 
-<div class="mx-auto max-w-sm">
-	<h1 class="mb-1 text-2xl font-bold">Welcome back</h1>
-	<p class="mb-6 text-sm text-slate-400">Sign in to get hyped up.</p>
+<div class="rise mx-auto max-w-sm py-10">
+	<p class="label mb-3">Welcome back</p>
+	<h1 class="mb-8 text-3xl font-bold tracking-tight">Sign in to get hyped.</h1>
 
-	<button
-		onclick={signInWithGithub}
-		class="mb-6 w-full rounded bg-white px-4 py-2 font-medium text-slate-900 hover:bg-slate-200"
-	>
-		Continue with GitHub
-	</button>
+	<button onclick={signInWithGithub} class="btn-ghost mb-6 w-full">Continue with GitHub</button>
 
-	<div class="mb-6 flex items-center gap-3 text-xs text-slate-500">
-		<span class="h-px flex-1 bg-slate-800"></span>or<span class="h-px flex-1 bg-slate-800"></span>
+	<div class="mb-6 flex items-center gap-4">
+		<span class="h-px flex-1 bg-line"></span>
+		<span class="label">or</span>
+		<span class="h-px flex-1 bg-line"></span>
 	</div>
 
 	<form class="flex flex-col gap-3" onsubmit={(e) => e.preventDefault()}>
@@ -66,34 +63,22 @@
 			bind:value={email}
 			placeholder="you@example.com"
 			autocomplete="email"
-			class="rounded border border-slate-700 bg-slate-900 px-3 py-2"
+			class="field"
 		/>
 		<input
 			type="password"
 			bind:value={password}
 			placeholder="Password"
 			autocomplete="current-password"
-			class="rounded border border-slate-700 bg-slate-900 px-3 py-2"
+			class="field"
 		/>
-		<div class="flex gap-2">
-			<button
-				onclick={signIn}
-				disabled={busy}
-				class="flex-1 rounded bg-indigo-600 px-4 py-2 font-medium hover:bg-indigo-500 disabled:opacity-50"
-			>
-				Sign in
-			</button>
-			<button
-				onclick={signUp}
-				disabled={busy}
-				class="flex-1 rounded bg-slate-800 px-4 py-2 font-medium hover:bg-slate-700 disabled:opacity-50"
-			>
-				Sign up
-			</button>
+		<div class="mt-1 flex gap-3">
+			<button onclick={signIn} disabled={busy} class="btn flex-1">Sign in</button>
+			<button onclick={signUp} disabled={busy} class="btn-ghost flex-1">Create account</button>
 		</div>
 	</form>
 
 	{#if message}
-		<p class="mt-4 text-sm text-amber-400">{message}</p>
+		<p class="mt-5 text-sm text-accent">{message}</p>
 	{/if}
 </div>

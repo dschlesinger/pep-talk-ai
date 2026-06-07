@@ -37,5 +37,34 @@ export const actions: Actions = {
 		if (error) return fail(500, { message: error.message });
 
 		return { shared: true, id, slug };
+	},
+
+	// Revoke public access. Keeps the slug so re-sharing reuses the same URL,
+	// but the public RLS policy + /hype/[slug] load both gate on is_public.
+	unshare: async ({ request, locals: { supabase, user } }) => {
+		if (!user) return fail(401, { message: 'Not authenticated' });
+		const id = String((await request.formData()).get('id') ?? '');
+		if (!id) return fail(400, { message: 'Missing session id' });
+
+		const { error } = await supabase
+			.from('sessions')
+			.update({ is_public: false })
+			.eq('id', id)
+			.eq('user_id', user.id);
+		if (error) return fail(500, { message: error.message });
+
+		return { unshared: true, id };
+	},
+
+	// Permanently delete a past session (RLS scopes it to the owner).
+	delete: async ({ request, locals: { supabase, user } }) => {
+		if (!user) return fail(401, { message: 'Not authenticated' });
+		const id = String((await request.formData()).get('id') ?? '');
+		if (!id) return fail(400, { message: 'Missing session id' });
+
+		const { error } = await supabase.from('sessions').delete().eq('id', id).eq('user_id', user.id);
+		if (error) return fail(500, { message: error.message });
+
+		return { deleted: true, id };
 	}
 };

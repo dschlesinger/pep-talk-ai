@@ -13,88 +13,126 @@
 		return s.share_slug;
 	}
 
+	/** Whether a session is currently public, reflecting a just-submitted action. */
+	function isPublic(s: { id: string; is_public: boolean }): boolean {
+		if (form?.shared && form.id === s.id) return true;
+		if (form?.unshared && form.id === s.id) return false;
+		return s.is_public;
+	}
+
 	function shareUrl(slug: string): string {
 		return `${page.url.origin}/hype/${slug}`;
 	}
 </script>
 
-<section class="flex flex-col gap-6">
-	<h1 class="text-2xl font-bold">Your sessions</h1>
+<section class="rise mx-auto max-w-2xl">
+	<p class="label mb-3">Step 03 — your boosts</p>
+	<h1 class="mb-2 text-4xl font-bold tracking-tight">History</h1>
+	<p class="mb-10 text-ink-soft">Every session, scored and replayable. Share the ones you love.</p>
 
 	{#if data.sessions.length === 0}
-		<p class="text-slate-400">
-			No sessions yet. <a href="/session" class="text-indigo-400 underline">Start a hype session</a> to
-			see your boost here.
-		</p>
+		<div class="panel p-8 text-center">
+			<p class="text-muted">
+				No sessions yet. <a href="/session" class="gradient-text font-semibold">Start a session →</a
+				>
+			</p>
+		</div>
 	{/if}
 
-	{#each data.sessions as s (s.id)}
-		{@const highlights = (s.highlights ?? []) as string[]}
-		{@const transcript = (s.transcript ?? []) as Turn[]}
-		{@const slug = slugFor(s)}
-		<article class="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
-			<div class="flex items-start justify-between gap-4">
-				<div>
-					<div class="flex items-center gap-2 text-2xl font-bold">
-						<span class="text-slate-500">{s.hype_start ?? '–'}</span>
-						<span class="text-indigo-400">→</span>
-						<span class="text-emerald-400">{s.hype_end ?? '–'}</span>
+	<div class="flex flex-col gap-4">
+		{#each data.sessions as s (s.id)}
+			{@const highlights = (s.highlights ?? []) as string[]}
+			{@const transcript = (s.transcript ?? []) as Turn[]}
+			{@const slug = slugFor(s)}
+			{@const published = isPublic(s)}
+			<article class="panel p-6">
+				<div class="flex items-start justify-between gap-4">
+					<div>
+						<div class="flex items-baseline gap-3 font-mono">
+							<span class="text-3xl text-muted">{s.hype_start ?? '–'}</span>
+							<span class="text-faint">→</span>
+							<span class="gradient-text text-4xl font-semibold">{s.hype_end ?? '–'}</span>
+						</div>
+						<p class="mt-1.5 font-mono text-xs text-faint">
+							{new Date(s.created_at).toLocaleString()}
+						</p>
 					</div>
-					<p class="mt-1 text-xs text-slate-500">{new Date(s.created_at).toLocaleString()}</p>
+					<div class="flex items-center gap-2">
+						{#if published}
+							<form method="POST" action="?/unshare" use:enhance>
+								<input type="hidden" name="id" value={s.id} />
+								<button class="btn-ghost px-4 py-1.5 text-sm">Make private</button>
+							</form>
+						{:else}
+							<form method="POST" action="?/share" use:enhance>
+								<input type="hidden" name="id" value={s.id} />
+								<button class="btn px-4 py-1.5 text-sm">Share</button>
+							</form>
+						{/if}
+						<form
+							method="POST"
+							action="?/delete"
+							use:enhance={({ cancel }) => {
+								if (!confirm('Delete this session permanently? This cannot be undone.')) cancel();
+							}}
+						>
+							<input type="hidden" name="id" value={s.id} />
+							<button
+								class="px-2 text-muted transition-colors hover:text-red-400"
+								aria-label="Delete session"
+							>
+								✕
+							</button>
+						</form>
+					</div>
 				</div>
-				<form method="POST" action="?/share" use:enhance>
-					<input type="hidden" name="id" value={s.id} />
-					{#if slug}
-						<span class="text-xs text-emerald-400">Public ✓</span>
-					{:else}
-						<button class="rounded bg-slate-800 px-3 py-1 text-sm hover:bg-slate-700">
-							Share my hype
-						</button>
-					{/if}
-				</form>
-			</div>
 
-			{#if s.summary}
-				<p class="mt-3 text-sm text-slate-300">{s.summary}</p>
-			{/if}
+				{#if s.summary}
+					<p class="mt-4 text-sm leading-relaxed text-ink-soft">{s.summary}</p>
+				{/if}
 
-			{#if highlights.length}
-				<ul class="mt-3 space-y-1">
-					{#each highlights as h, i (i)}
-						<li class="text-sm text-amber-200">🌟 {h}</li>
-					{/each}
-				</ul>
-			{/if}
-
-			{#if slug}
-				<div class="mt-3 flex items-center gap-2 text-xs">
-					<span class="text-slate-400">Public card:</span>
-					<a href={shareUrl(slug)} class="text-indigo-400 underline" target="_blank"
-						>{shareUrl(slug)}</a
-					>
-				</div>
-			{/if}
-
-			{#if transcript.length}
-				<button
-					class="mt-3 text-xs text-slate-400 hover:text-slate-200"
-					onclick={() => (expanded = expanded === s.id ? null : s.id)}
-				>
-					{expanded === s.id ? 'Hide' : 'Show'} transcript
-				</button>
-				{#if expanded === s.id}
-					<div class="mt-2 flex flex-col gap-1 rounded-lg bg-slate-950/60 p-3">
-						{#each transcript as turn, i (i)}
-							<p class="text-sm">
-								<span class={turn.role === 'user' ? 'text-indigo-300' : 'text-emerald-300'}>
-									{turn.role === 'user' ? 'You' : 'Pep'}:
-								</span>
-								<span class="text-slate-300">{turn.text}</span>
-							</p>
+				{#if highlights.length}
+					<ul class="mt-3 space-y-1.5">
+						{#each highlights as h, i (i)}
+							<li class="flex gap-2 text-sm text-ink-soft">
+								<span class="gradient-text">★</span><span>{h}</span>
+							</li>
 						{/each}
+					</ul>
+				{/if}
+
+				{#if published && slug}
+					<div class="mt-4 flex items-center gap-2 rounded-lg bg-surface-2 px-3 py-2">
+						<span class="label">Public</span>
+						<a
+							href={shareUrl(slug)}
+							target="_blank"
+							class="truncate font-mono text-xs text-pink hover:underline">{shareUrl(slug)}</a
+						>
 					</div>
 				{/if}
-			{/if}
-		</article>
-	{/each}
+
+				{#if transcript.length}
+					<button
+						class="mt-4 font-mono text-xs text-muted transition-colors hover:text-ink"
+						onclick={() => (expanded = expanded === s.id ? null : s.id)}
+					>
+						{expanded === s.id ? '− hide transcript' : '+ show transcript'}
+					</button>
+					{#if expanded === s.id}
+						<div class="mt-3 flex flex-col gap-1.5 rounded-lg bg-bg/60 p-4">
+							{#each transcript as turn, i (i)}
+								<p class="text-sm">
+									<span class={turn.role === 'user' ? 'gradient-text font-medium' : 'text-orange'}>
+										{turn.role === 'user' ? 'You' : 'Pep'}:
+									</span>
+									<span class="text-ink-soft">{turn.text}</span>
+								</p>
+							{/each}
+						</div>
+					{/if}
+				{/if}
+			</article>
+		{/each}
+	</div>
 </section>

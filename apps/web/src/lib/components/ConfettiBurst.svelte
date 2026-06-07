@@ -9,7 +9,7 @@
 	let pieces = $state<Piece[]>([]);
 	let seq = 0;
 
-	const colors = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#38bdf8', '#f43f5e'];
+	const colors = ['#a855f7', '#c026d3', '#ec4899', '#fb7185', '#fb923c', '#fdba74'];
 
 	$effect(() => {
 		// Re-run whenever `burst` changes (and skip the initial 0).

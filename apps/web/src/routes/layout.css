@@ -1,2 +1,185 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
+
+/* ── Design tokens ─────────────────────────────────────────────
+   Vibrant, friendly, modern (Lovable-style): deep plum canvas with a
+   signature purple → pink → orange gradient as the brand accent. */
+@theme {
+	--color-bg: #0c0915;
+	--color-surface: #14101f;
+	--color-surface-2: #1c1530;
+	--color-ink: #f6f1fb;
+	--color-ink-soft: #cfc6df;
+	--color-muted: #9c92b2;
+	--color-faint: #645a7c;
+	--color-line: #241c36;
+	--color-line-2: #342a4c;
+
+	--color-purple: #a855f7;
+	--color-pink: #ec4899;
+	--color-orange: #fb923c;
+	/* Single-use solid accent (text-accent, dots, focus). */
+	--color-accent: #ec4899;
+
+	--gradient-brand: linear-gradient(118deg, #a855f7 0%, #ec4899 52%, #fb923c 100%);
+
+	--font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+	--radius: 1rem;
+}
+
+@layer base {
+	html {
+		background-color: var(--color-bg);
+		-webkit-font-smoothing: antialiased;
+		text-rendering: optimizeLegibility;
+	}
+
+	body {
+		font-family: var(--font-sans);
+		color: var(--color-ink);
+		background-color: var(--color-bg);
+		/* Vibrant, soft glows: purple top-left, pink top-right, orange bottom. */
+		background-image:
+			radial-gradient(40rem 30rem at 8% -5%, rgba(168, 85, 247, 0.22), transparent 60%),
+			radial-gradient(38rem 28rem at 100% 0%, rgba(236, 72, 153, 0.18), transparent 60%),
+			radial-gradient(46rem 34rem at 60% 115%, rgba(251, 146, 60, 0.14), transparent 60%);
+		background-attachment: fixed;
+	}
+
+	::selection {
+		background: var(--color-pink);
+		color: #0c0915;
+	}
+
+	h1,
+	h2,
+	h3 {
+		letter-spacing: -0.02em;
+		line-height: 1.05;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-pink);
+		outline-offset: 2px;
+	}
+}
+
+@layer components {
+	.label {
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		color: var(--color-muted);
+	}
+
+	.panel {
+		background: color-mix(in oklab, var(--color-surface) 88%, transparent);
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius);
+		backdrop-filter: blur(6px);
+	}
+
+	/* The brand gradient as text. */
+	.gradient-text {
+		background: var(--gradient-brand);
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+
+	/* Primary action: the brand gradient fill. */
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		border-radius: 999px;
+		background: var(--gradient-brand);
+		color: #fff;
+		font-weight: 600;
+		padding: 0.65rem 1.4rem;
+		border: none;
+		box-shadow: 0 6px 20px -8px rgba(236, 72, 153, 0.6);
+		transition:
+			transform 0.15s ease,
+			box-shadow 0.2s ease,
+			filter 0.2s ease;
+	}
+	.btn:hover {
+		filter: saturate(1.1) brightness(1.06);
+		box-shadow: 0 10px 30px -8px rgba(236, 72, 153, 0.7);
+		transform: translateY(-1px);
+	}
+	.btn:active {
+		transform: translateY(0);
+	}
+	.btn:disabled {
+		opacity: 0.5;
+		pointer-events: none;
+	}
+
+	.btn-ghost {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		border-radius: 999px;
+		background: transparent;
+		color: var(--color-ink);
+		font-weight: 500;
+		padding: 0.65rem 1.4rem;
+		border: 1px solid var(--color-line-2);
+		transition:
+			border-color 0.15s ease,
+			background 0.15s ease;
+	}
+	.btn-ghost:hover {
+		border-color: color-mix(in oklab, var(--color-pink) 50%, var(--color-line-2));
+		background: var(--color-surface-2);
+	}
+
+	.field {
+		width: 100%;
+		background: var(--color-surface-2);
+		border: 1px solid var(--color-line-2);
+		border-radius: 0.7rem;
+		padding: 0.65rem 0.9rem;
+		color: var(--color-ink);
+		transition:
+			border-color 0.15s ease,
+			box-shadow 0.15s ease;
+	}
+	.field::placeholder {
+		color: var(--color-faint);
+	}
+	.field:focus {
+		outline: none;
+		border-color: color-mix(in oklab, var(--color-pink) 70%, var(--color-line-2));
+		box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.16);
+	}
+}
+
+/* ── Motion: one quiet, staggered page-load reveal ───────────── */
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.rise {
+	animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.rise {
+		animation: none;
+	}
+}

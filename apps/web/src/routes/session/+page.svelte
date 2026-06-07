@@ -99,46 +99,68 @@
 	onDestroy(() => {
 		void room?.disconnect();
 	});
+
+	const statusLabel = $derived(
+		status === 'live'
+			? 'Listening'
+			: status === 'connecting'
+				? 'Connecting'
+				: status === 'ended'
+					? 'Session ended'
+					: status === 'error'
+						? 'Error'
+						: 'Ready'
+	);
 </script>
 
 <ConfettiBurst {burst} />
 
-<section class="flex flex-col gap-6">
-	<div class="flex items-center justify-between">
-		<h1 class="text-2xl font-bold">Hype session</h1>
+<section class="rise mx-auto max-w-2xl">
+	<div class="mb-8 flex items-end justify-between">
+		<div>
+			<p class="label mb-3">Step 02 — talk to Pep</p>
+			<h1 class="text-4xl font-bold tracking-tight">Session</h1>
+		</div>
+
 		{#if status === 'idle' || status === 'ended' || status === 'error'}
-			<button
-				onclick={start}
-				class="rounded-lg bg-indigo-600 px-5 py-2 font-semibold hover:bg-indigo-500"
-			>
+			<button onclick={start} class="btn">
 				{status === 'idle' ? 'Start talking' : 'Start again'}
 			</button>
 		{:else if status === 'connecting'}
-			<span class="text-sm text-slate-400">Connecting…</span>
+			<span class="font-mono text-sm text-muted">Connecting…</span>
 		{:else}
-			<button
-				onclick={stop}
-				class="rounded-lg bg-rose-600 px-5 py-2 font-semibold hover:bg-rose-500"
-			>
-				End session
-			</button>
+			<button onclick={stop} class="btn-ghost">End session</button>
 		{/if}
 	</div>
 
-	<HypeMeter value={hype} />
+	<div class="panel p-6">
+		<div class="mb-5 flex items-center gap-2.5">
+			<span
+				class="h-2 w-2 rounded-full {status === 'live'
+					? 'animate-pulse bg-accent shadow-[0_0_10px_var(--color-accent)]'
+					: status === 'error'
+						? 'bg-red-400'
+						: 'bg-faint'}"
+			></span>
+			<span class="label">{statusLabel}</span>
+			{#if status === 'live'}
+				<span class="text-sm text-muted">— talk naturally, Pep is listening</span>
+			{/if}
+		</div>
 
-	{#if lastReason}
-		<p class="text-center text-sm font-medium text-amber-300">🎉 {lastReason}</p>
-	{/if}
+		<HypeMeter value={hype} />
 
-	{#if status === 'error'}
-		<p class="text-sm text-rose-400">Couldn't start the session: {errorMsg}</p>
-	{/if}
-	{#if status === 'live'}
-		<p class="text-sm text-emerald-400">🎙️ Listening — talk to Pep!</p>
-	{/if}
+		{#if lastReason}
+			<p class="mt-4 text-sm text-accent">★ {lastReason}</p>
+		{/if}
+		{#if status === 'error'}
+			<p class="mt-4 text-sm text-red-400">{errorMsg}</p>
+		{/if}
+	</div>
 
-	<TranscriptView {turns} />
+	<div class="mt-6">
+		<TranscriptView {turns} />
+	</div>
 </section>
 
 <!-- Remote agent audio is attached here. -->
