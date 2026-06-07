@@ -11,6 +11,10 @@
 	let result = $state<{ ok: boolean; message: string; warnings: string[] } | null>(null);
 
 	const hasContext = $derived(Boolean(data.profile?.profile_text));
+	// Storage path looks like "<userId>/<timestamp>-<filename>"; show the filename.
+	const savedResumeName = $derived(
+		data.profile?.resume_path?.split('/').pop()?.replace(/^\d+-/, '') ?? null
+	);
 
 	async function save(e: SubmitEvent) {
 		e.preventDefault();
@@ -80,9 +84,9 @@
 				bind:files={resumeFile}
 				class="rounded border border-slate-700 bg-slate-900 px-3 py-2 file:mr-3 file:rounded file:border-0 file:bg-slate-700 file:px-3 file:py-1 file:text-slate-100"
 			/>
-			{#if data.profile?.resume_path}
-				<span class="text-xs text-slate-500"
-					>A résumé is already on file. Upload to replace it.</span
+			{#if savedResumeName}
+				<span class="text-xs text-emerald-400/80"
+					>✓ On file: {savedResumeName} — saved. Upload a new file only to replace it.</span
 				>
 			{/if}
 		</label>

@@ -45,6 +45,16 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		} else {
 			warnings.push('Unsiloed not configured; résumé stored but not parsed.');
 		}
+	} else {
+		// No new résumé uploaded: keep the previously parsed text so saving the
+		// profile (e.g. to update links) doesn't drop the résumé from context.
+		const { data: existing } = await locals.supabase
+			.from('profiles')
+			.select('profile_json')
+			.eq('id', user.id)
+			.single();
+		const prior = existing?.profile_json as { resumeText?: string | null } | null;
+		resumeText = prior?.resumeText ?? null;
 	}
 
 	// 2. GitHub summary (optional, best-effort).
