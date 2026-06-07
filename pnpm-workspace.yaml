@@ -1,0 +1,10 @@
+packages:
+  - 'packages/*'
+  - 'apps/*'
+allowBuilds:
+  '@ffmpeg-installer/linux-x64': true
+  '@tailwindcss/oxide': true
+  esbuild: true
+  onnxruntime-node: true
+  protobufjs: true
+  sharp: false

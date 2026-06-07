@@ -1,0 +1,29 @@
+{
+  "name": "agent",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/agent.ts dev",
+    "start": "tsx src/agent.ts start",
+    "connect": "tsx src/agent.ts connect",
+    "download-files": "tsx src/agent.ts download-files",
+    "test": "vitest run --passWithNoTests",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@livekit/agents": "1.4.5",
+    "@livekit/agents-plugin-openai": "1.4.5",
+    "@livekit/agents-plugin-silero": "1.4.5",
+    "@livekit/rtc-node": "0.13.29",
+    "@pep/shared": "workspace:*",
+    "dotenv": "17.4.2",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "tsx": "4.22.4",
+    "typescript": "^6.0.2",
+    "vitest": "^4.1.3"
+  }
+}
