@@ -16,6 +16,17 @@ We are building a virtual hype agent. The user uploads their linkedin, resume, a
     - And a space for a user to review past sessions, seeing the score boost from that section (starting and ending hype) as well as the transcript. There should be a share my hype option that shares a public facing hype card showing the boost and some highlights
   - The backend (svelte kit) will host all the agent logic
 
+## Architecture & Implementation Status
+
+All-TypeScript pnpm monorepo: `apps/web` (SvelteKit 5), `apps/agent` (LiveKit Node worker), `packages/shared` (types, env, Moss/OpenAI/Supabase helpers). Setup + run instructions in `SETUP.md`.
+
+- **Agent process model:** the LiveKit voice agent runs as a _separate long-running Node worker_ (LiveKit's worker model), not inside the SvelteKit server. It shares all logic with the web app via `packages/shared` and lives in the same repo/language — the practical realization of "the backend hosts the agent logic" given LiveKit's architecture.
+- **LLMs:** the conversation LLM is configured via `MINIMAX_*` (OpenAI-compatible endpoint, env-configurable; currently pointed at OpenAI `gpt-4o-mini`). End-of-session hype scoring + summary uses OpenAI structured outputs (`response_format` JSON schema) via `OPENAI_*` — minimax's OpenAI-compatible endpoint does not support JSON-schema response formats, so a real OpenAI model handles scoring (consistent with "OpenAI for summarization" below). Structured output uses the provider's JSON-schema API and tool/function calling — never prompt-and-pray.
+- **Moss:** a per-user knowledge index `user-knowledge-<userId>` is (re)built from the saved profile and queried by the agent's `recall_background` tool; the live transcript streams into a Moss session index that is pushed to the cloud on call end.
+- **Frontend ↔ agent:** SvelteKit `/api/token` mints a LiveKit token with explicit agent dispatch; the agent fires a `super_hype` RPC to the browser to trigger the celebration UI.
+- **SDKs used:** `@livekit/agents` (Node), `livekit-client`, `livekit-server-sdk` + `@livekit/protocol`, `@moss-dev/moss` (Node SDK), `@supabase/ssr` + `@supabase/supabase-js`, `openai`.
+- **Status:** Phases 0–7 implemented and verified locally end-to-end — Supabase auth + RLS, profile ingestion (Unsiloed résumé parse + GitHub), voice worker registered with LiveKit Cloud, Moss retrieval, OpenAI scoring, history + public share card. DigitalOcean deployment deferred.
+
 ## Documentation
 
 - LiveKit
