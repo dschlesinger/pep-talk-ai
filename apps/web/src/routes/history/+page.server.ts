@@ -7,7 +7,7 @@ export const load: PageServerLoad = async ({ locals: { supabase, user } }) => {
 	const { data } = await supabase
 		.from('sessions')
 		.select(
-			'id, created_at, hype_start, hype_end, summary, highlights, transcript, is_public, share_slug'
+			'id, created_at, hype_start, hype_end, summary, highlights, transcript, is_public, share_slug, status'
 		)
 		.eq('user_id', user.id)
 		.order('created_at', { ascending: false });

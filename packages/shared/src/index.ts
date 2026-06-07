@@ -10,14 +10,15 @@ export {
 	userIndexName,
 	chunkProfile,
 	ensureUserIndex,
-	queryIndexText,
-	openCallSession
+	queryIndexText
 } from './moss';
 export { scoreSession } from './scoring';
 export {
 	getProfile,
 	markIndexClean,
-	insertSession,
+	insertPendingSession,
+	finalizeSession,
+	failSession,
 	type ProfileRow,
-	type SessionRecord
+	type PendingSessionRecord
 } from './supabaseAdmin';

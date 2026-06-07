@@ -1,11 +1,23 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 
 	let { data, form } = $props();
 	let expanded = $state<string | null>(null);
 
 	type Turn = { role: 'user' | 'agent'; text: string };
+
+	// A session is written the moment its call ends (status 'scoring') and updated
+	// once the agent finishes scoring. While any session is still scoring, refresh
+	// the list so its boost fills in without a manual reload.
+	const hasScoring = $derived(data.sessions.some((s) => s.status === 'scoring'));
+
+	$effect(() => {
+		if (!hasScoring) return;
+		const timer = setInterval(() => void invalidateAll(), 2500);
+		return () => clearInterval(timer);
+	});
 
 	/** The shared slug for a session, preferring a just-submitted result. */
 	function slugFor(s: { id: string; share_slug: string | null }): string | null {
@@ -45,20 +57,33 @@
 			{@const transcript = (s.transcript ?? []) as Turn[]}
 			{@const slug = slugFor(s)}
 			{@const published = isPublic(s)}
+			{@const scoring = s.status === 'scoring'}
+			{@const failed = s.status === 'failed'}
 			<article class="panel p-6">
 				<div class="flex items-start justify-between gap-4">
 					<div>
-						<div class="flex items-baseline gap-3 font-mono">
-							<span class="text-3xl text-muted">{s.hype_start ?? '–'}</span>
-							<span class="text-faint">→</span>
-							<span class="gradient-text text-4xl font-semibold">{s.hype_end ?? '–'}</span>
-						</div>
+						{#if scoring}
+							<span class="inline-flex items-center gap-2 font-mono text-lg text-muted">
+								<span class="spinner" aria-hidden="true"></span> Scoring…
+							</span>
+						{:else if failed}
+							<span class="font-mono text-lg text-danger">Scoring unavailable</span>
+						{:else}
+							<div class="flex items-baseline gap-3 font-mono">
+								<span class="text-3xl text-muted">{s.hype_start ?? '–'}</span>
+								<span class="text-faint">→</span>
+								<span class="gradient-text text-4xl font-semibold">{s.hype_end ?? '–'}</span>
+							</div>
+						{/if}
 						<p class="mt-1.5 font-mono text-xs text-faint">
 							{new Date(s.created_at).toLocaleString()}
 						</p>
 					</div>
 					<div class="flex items-center gap-2">
-						{#if published}
+						<!-- Share only makes sense once there's a scored boost to show. -->
+						{#if scoring || failed}
+							<!-- no share action while unscored -->
+						{:else if published}
 							<form method="POST" action="?/unshare" use:enhance>
 								<input type="hidden" name="id" value={s.id} />
 								<button class="btn-ghost px-4 py-1.5 text-sm">Make private</button>

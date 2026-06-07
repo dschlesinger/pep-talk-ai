@@ -25,7 +25,8 @@ All-TypeScript pnpm monorepo: `apps/web` (SvelteKit 5), `apps/agent` (LiveKit No
 - **Moss:** a per-user knowledge index `user-knowledge-<userId>` is (re)built from the saved profile and queried by the agent's `recall_background` tool; the live transcript streams into a Moss session index that is pushed to the cloud on call end.
 - **Frontend ↔ agent:** SvelteKit `/api/token` mints a LiveKit token with explicit agent dispatch; the agent fires a `super_hype` RPC to the browser to trigger the celebration UI.
 - **SDKs used:** `@livekit/agents` (Node), `livekit-client`, `livekit-server-sdk` + `@livekit/protocol`, `@moss-dev/moss` (Node SDK), `@supabase/ssr` + `@supabase/supabase-js`, `openai`.
-- **Status:** Phases 0–7 implemented and verified locally end-to-end — Supabase auth + RLS, profile ingestion (Unsiloed résumé parse + GitHub), voice worker registered with LiveKit Cloud, Moss retrieval, OpenAI scoring, history + public share card. DigitalOcean deployment deferred.
+- **Status:** Phases 0–7 implemented and verified locally end-to-end — Supabase auth + RLS, profile ingestion (Unsiloed résumé parse + GitHub), voice worker registered with LiveKit Cloud, Moss retrieval, OpenAI scoring, history + public share card.
+- **Deployment:** The agent ships to **LiveKit Cloud Agents** via the root `Dockerfile` (monorepo build context; `node:22-trixie-slim` base — bookworm's glibc 2.36 is too old for the Moss native binding, which needs `GLIBC_2.38`; runs via `tsx`). Image verified to build + import all native bindings; `lk agent create` deploy steps + secrets are in `SETUP.md`. The web app (`@sveltejs/adapter-node`) deploys separately to any Node host (DigitalOcean via `doctl`, or Vercel via `adapter-vercel`).
 
 ## Documentation
 
@@ -69,6 +70,8 @@ All-TypeScript pnpm monorepo: `apps/web` (SvelteKit 5), `apps/agent` (LiveKit No
     ### 1. Per-User Knowledge Index (LinkedIn, GitHub, Resume)
 
     When a user saves their profile data, use Moss's **`addDocs` / `add_docs`** to build a persistent cloud index per user. Each user gets their own named index storing their resume/links as searchable documents. This gives the voice agent long-term context about who they're hyping up.
+
+    **LinkedIn handling (important):** LinkedIn content is **not** scraped from a URL. LinkedIn blocks server-side scraping (login wall), and the URL-based data APIs (Proxycurl, etc.) are paid and legally fraught — LinkedIn sued Proxycurl in Jan 2026 and it shut down mid-2026. Because a bare URL gave Pep nothing useful, the **LinkedIn URL field was removed**; LinkedIn is now ingested **only** via a **dedicated LinkedIn PDF upload field**: the user exports their profile via LinkedIn's **More → Save to PDF**, uploads it, and Unsiloed parses it (same pipeline as résumé) into the `# LinkedIn` section of `profile_text`. The PDF path is stored in `profiles.linkedin_pdf_path` (mirrors `resume_path`); the parsed text lives in `profile_json.linkedinText`. The UI documents the export steps inline. The legacy `profiles.linkedin_url` column is retained but no longer written. Adding paste-the-URL ingestion would mean integrating a paid LinkedIn data API (e.g. People Data Labs, Bright Data) — deferred pending product/cost decision.
 
     ### 2. Voice Agent (The Hype Agent)
 

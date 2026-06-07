@@ -1,29 +1,31 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { beforeNavigate, invalidateAll } from '$app/navigation';
 
 	let { data } = $props();
 
 	// Seed the form once from server data; the fields are user-edited thereafter.
-	let linkedinUrl = $state(untrack(() => data.profile?.linkedin_url ?? ''));
 	let githubUrl = $state(untrack(() => data.profile?.github_url ?? ''));
 	let resumeFile = $state<FileList | null>(null);
+	let linkedinFile = $state<FileList | null>(null);
 	let saving = $state(false);
 	let result = $state<{ ok: boolean; message: string; warnings: string[] } | null>(null);
 
 	const hasContext = $derived(Boolean(data.profile?.profile_text));
 	// Storage path looks like "<userId>/<timestamp>-<filename>"; show the filename.
-	const savedResumeName = $derived(
-		data.profile?.resume_path?.split('/').pop()?.replace(/^\d+-/, '') ?? null
-	);
+	const filenameFromPath = (path: string | null | undefined) =>
+		path?.split('/').pop()?.replace(/^\d+-/, '') ?? null;
+	const savedResumeName = $derived(filenameFromPath(data.profile?.resume_path));
+	const savedLinkedinName = $derived(filenameFromPath(data.profile?.linkedin_pdf_path));
 
 	async function save(e: SubmitEvent) {
 		e.preventDefault();
 		saving = true;
 		result = null;
 		const fd = new FormData();
-		fd.set('linkedin_url', linkedinUrl);
 		fd.set('github_url', githubUrl);
 		if (resumeFile?.[0]) fd.set('resume', resumeFile[0]);
+		if (linkedinFile?.[0]) fd.set('linkedin_pdf', linkedinFile[0]);
 
 		try {
 			const res = await fetch('/api/profile', { method: 'POST', body: fd });
@@ -37,6 +39,9 @@
 				message: 'Saved. Pep will use this in your next session.',
 				warnings: body.warnings ?? []
 			};
+			// Refresh server data so the "on file" hint and saved-state reflect
+			// the write without needing a manual reload.
+			await invalidateAll();
 		} catch (err) {
 			result = {
 				ok: false,
@@ -47,6 +52,15 @@
 			saving = false;
 		}
 	}
+
+	// Saving (especially résumé parsing) can take a while. If the user navigates
+	// away mid-save they'd return to a form that looks empty until the write
+	// lands — so warn before leaving rather than letting work appear lost.
+	beforeNavigate((nav) => {
+		if (saving && !confirm('Your profile is still saving. Leave anyway?')) {
+			nav.cancel();
+		}
+	});
 </script>
 
 <section class="rise mx-auto max-w-xl">
@@ -58,13 +72,24 @@
 
 	<form class="flex flex-col gap-6" onsubmit={save}>
 		<label class="flex flex-col gap-2">
-			<span class="label">LinkedIn URL</span>
+			<span class="label">LinkedIn PDF — your profile, parsed by Pep</span>
 			<input
-				type="url"
-				bind:value={linkedinUrl}
-				placeholder="https://linkedin.com/in/you"
-				class="field"
+				type="file"
+				accept=".pdf"
+				bind:files={linkedinFile}
+				class="field text-sm file:mr-3 file:rounded-full file:border-0 file:bg-surface-2 file:px-3 file:py-1 file:text-ink"
 			/>
+			<span class="text-xs text-muted">
+				How to get it: open your profile on <span class="text-ink-soft">linkedin.com</span> → click
+				<span class="text-ink-soft">More</span> (under your name/headline) →
+				<span class="text-ink-soft">Save to PDF</span>. Upload that file here and Pep reads your
+				real experience, not just the link.
+			</span>
+			{#if savedLinkedinName}
+				<span class="font-mono text-xs text-accent">
+					✓ on file: {savedLinkedinName} — saved. upload a new file only to replace it.
+				</span>
+			{/if}
 		</label>
 
 		<label class="flex flex-col gap-2">

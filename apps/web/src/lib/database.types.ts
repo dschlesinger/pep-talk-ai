@@ -19,6 +19,7 @@ export type Database = {
           github_url: string | null
           id: string
           index_dirty: boolean
+          linkedin_pdf_path: string | null
           linkedin_url: string | null
           profile_json: Json | null
           profile_text: string | null
@@ -29,6 +30,7 @@ export type Database = {
           github_url?: string | null
           id: string
           index_dirty?: boolean
+          linkedin_pdf_path?: string | null
           linkedin_url?: string | null
           profile_json?: Json | null
           profile_text?: string | null
@@ -39,6 +41,7 @@ export type Database = {
           github_url?: string | null
           id?: string
           index_dirty?: boolean
+          linkedin_pdf_path?: string | null
           linkedin_url?: string | null
           profile_json?: Json | null
           profile_text?: string | null
@@ -60,6 +63,7 @@ export type Database = {
           room_name: string | null
           share_slug: string | null
           started_at: string
+          status: string
           summary: string | null
           transcript: Json | null
           user_id: string
@@ -76,6 +80,7 @@ export type Database = {
           room_name?: string | null
           share_slug?: string | null
           started_at?: string
+          status?: string
           summary?: string | null
           transcript?: Json | null
           user_id: string
@@ -92,6 +97,7 @@ export type Database = {
           room_name?: string | null
           share_slug?: string | null
           started_at?: string
+          status?: string
           summary?: string | null
           transcript?: Json | null
           user_id?: string

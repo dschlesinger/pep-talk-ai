@@ -6,11 +6,11 @@ describe('buildProfileText', () => {
 		const text = buildProfileText({
 			resumeText: 'résumé body',
 			githubText: 'github body',
-			linkedinUrl: 'https://linkedin.com/in/x'
+			linkedinText: 'linkedin body'
 		});
 		expect(text).toContain('# Résumé\nrésumé body');
 		expect(text).toContain('# GitHub\ngithub body');
-		expect(text).toContain('# LinkedIn\nhttps://linkedin.com/in/x');
+		expect(text).toContain('# LinkedIn\nlinkedin body');
 	});
 
 	it('includes only the parts that have content', () => {
@@ -18,7 +18,7 @@ describe('buildProfileText', () => {
 	});
 
 	it('treats whitespace-only and missing parts as empty', () => {
-		expect(buildProfileText({ githubText: '   ', linkedinUrl: null })).toBe('');
+		expect(buildProfileText({ githubText: '   ', linkedinText: null })).toBe('');
 		expect(buildProfileText({})).toBe('');
 	});
 });

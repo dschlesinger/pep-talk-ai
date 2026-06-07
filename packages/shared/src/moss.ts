@@ -1,9 +1,8 @@
 /**
- * Moss helpers: build/refresh a per-user knowledge index from their profile,
- * query it for hype-relevant context, and open a live session index for the
- * call transcript.
+ * Moss helpers: build/refresh a per-user knowledge index from their profile and
+ * query it for hype-relevant context during a call.
  */
-import { MossClient, SessionIndex, type DocumentInfo } from '@moss-dev/moss';
+import { MossClient, type DocumentInfo } from '@moss-dev/moss';
 import { loadServerEnv } from './env';
 
 /** Construct a Moss client from env credentials. */
@@ -56,12 +55,4 @@ export async function queryIndexText(
 ): Promise<string> {
 	const result = await client.query(indexName, query, { topK });
 	return result.docs.map((d) => d.text).join('\n\n');
-}
-
-/** Open a fresh in-memory session index for streaming the call transcript. */
-export async function openCallSession(
-	client: MossClient,
-	callIndexName: string
-): Promise<SessionIndex> {
-	return client.session(callIndexName, 'moss-minilm');
 }
