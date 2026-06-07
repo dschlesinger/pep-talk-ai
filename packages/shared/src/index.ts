@@ -5,4 +5,19 @@
  */
 export * from './types';
 export { loadServerEnv, type ServerEnv } from './env';
-// Added in later phases: moss helpers, OpenAI scoring, Supabase admin client.
+export {
+	getMossClient,
+	userIndexName,
+	chunkProfile,
+	ensureUserIndex,
+	queryIndexText,
+	openCallSession
+} from './moss';
+export { scoreSession } from './scoring';
+export {
+	getProfile,
+	markIndexClean,
+	insertSession,
+	type ProfileRow,
+	type SessionRecord
+} from './supabaseAdmin';
