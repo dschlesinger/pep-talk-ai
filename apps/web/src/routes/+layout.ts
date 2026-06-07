@@ -20,5 +20,14 @@ export const load: LayoutLoad = async ({ data, depends, fetch }) => {
 				cookies: { getAll: () => data.cookies }
 			});
 
-	return { supabase, session: data.session, user: data.user };
+	// Read auth state from the client so `invalidate('supabase:auth')` (fired on
+	// sign-in/out) refreshes the session/user without a full page reload.
+	const {
+		data: { session }
+	} = await supabase.auth.getSession();
+	const {
+		data: { user }
+	} = await supabase.auth.getUser();
+
+	return { supabase, session, user };
 };
