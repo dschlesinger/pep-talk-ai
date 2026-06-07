@@ -36,8 +36,10 @@ export default defineConfig(
 		}
 	},
 	{
-		// Override or add rule settings here, such as:
-		// 'svelte/button-has-type': 'error'
-		rules: {}
+		rules: {
+			// The app navigates to runtime-determined internal paths (post-login
+			// redirectTo, share slugs) that don't fit resolve()'s typed-route form.
+			'svelte/no-navigation-without-resolve': 'off'
+		}
 	}
 );
