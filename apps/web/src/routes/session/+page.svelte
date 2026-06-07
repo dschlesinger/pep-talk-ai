@@ -106,6 +106,14 @@
 		status = 'ended';
 	}
 
+	// Toggles the local microphone so the user can pause Pep from hearing them
+	// without ending the session.
+	async function toggleMute() {
+		if (!room) return;
+		muted = !muted;
+		await room.localParticipant.setMicrophoneEnabled(!muted);
+	}
+
 	onDestroy(() => {
 		void room?.disconnect();
 	});
@@ -147,7 +155,12 @@
 				{status === 'connecting' ? 'Connecting…' : 'Waking up Pep…'}
 			</span>
 		{:else}
-			<button onclick={stop} class="btn-ghost">End session</button>
+			<div class="flex items-center gap-2">
+				<button onclick={toggleMute} class="btn-ghost" aria-pressed={muted}>
+					{muted ? 'Unmute' : 'Mute'}
+				</button>
+				<button onclick={stop} class="btn-ghost">End session</button>
+			</div>
 		{/if}
 	</div>
 
@@ -157,15 +170,19 @@
 				<span class="spinner" aria-hidden="true"></span>
 			{:else}
 				<span
-					class="h-2 w-2 rounded-full {status === 'live'
+					class="h-2 w-2 rounded-full {status === 'live' && !muted
 						? 'animate-pulse bg-accent shadow-[0_0_10px_var(--color-accent)]'
-						: status === 'error'
-							? 'bg-red-400'
-							: 'bg-faint'}"
+						: status === 'live' && muted
+							? 'bg-muted'
+							: status === 'error'
+								? 'bg-red-400'
+								: 'bg-faint'}"
 				></span>
 			{/if}
-			<span class="label">{statusLabel}</span>
-			{#if status === 'live'}
+			<span class="label">{status === 'live' && muted ? 'Muted' : statusLabel}</span>
+			{#if status === 'live' && muted}
+				<span class="text-sm text-muted">— Pep can't hear you, hit unmute to keep going</span>
+			{:else if status === 'live'}
 				<span class="text-sm text-muted">— talk naturally, Pep is listening</span>
 			{:else if status === 'waiting'}
 				<span class="text-sm text-muted">— hang tight, Pep is getting ready</span>

@@ -10,9 +10,13 @@
 # IMPORTANT: the Docker build context must be the REPO ROOT (the workspace
 # root), not apps/agent — `lk agent create`/`deploy` is therefore run from the
 # repo root. glibc base (Debian slim) is required; Alpine/musl is unsupported.
+#
+# We use Debian 13 "trixie" (glibc 2.41), NOT the default bookworm slim
+# (glibc 2.36): the Moss native binding (@moss-dev/moss-core) requires
+# GLIBC_2.38 and fails to load on bookworm.
 
 ARG NODE_VERSION=22
-FROM node:${NODE_VERSION}-slim AS base
+FROM node:${NODE_VERSION}-trixie-slim AS base
 
 # ca-certificates: TLS for fetching deps at build and calling HTTPS APIs at runtime.
 RUN apt-get update -qq \
@@ -48,8 +52,10 @@ COPY --chown=appuser:appuser packages/shared packages/shared
 COPY --chown=appuser:appuser apps/agent apps/agent
 
 # 4) Pre-download plugin model files (Silero VAD) at build time so containers
-#    start quickly instead of fetching on first job.
-RUN pnpm --filter agent run download-files
+#    start quickly instead of fetching on first job. The livekit-agents CLI
+#    discovers installed @livekit/agents-plugin-* packages without loading our
+#    agent code (the package.json `download-files` script is deprecated for this).
+RUN pnpm --filter agent exec livekit-agents download-files
 
 ENV NODE_ENV=production
 

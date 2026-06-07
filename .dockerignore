@@ -1,0 +1,46 @@
+# Keep the LiveKit build context small (1GB limit) and free of secrets.
+# Note: the Dockerfile only COPYs specific manifests + apps/agent + packages/shared,
+# so web/supabase source never enters the image regardless; these rules just trim
+# the uploaded context and guarantee secrets are excluded.
+
+# Dependencies / build output
+node_modules
+**/node_modules
+.pnpm-store
+dist
+**/dist
+*.tsbuildinfo
+
+# SvelteKit (web app) build artifacts
+apps/web/.svelte-kit
+apps/web/build
+apps/web/.vercel
+
+# Secrets — never ship .env into the image
+.env
+.env.*
+!**/.env.example
+
+# VCS / editor / OS
+.git
+.gitignore
+.gitattributes
+.idea
+.vscode
+.DS_Store
+
+# Coding-agent + project files not needed at runtime
+.claude
+.mcp.json
+CLAUDE.md
+PROJECT.md
+SETUP.md
+README.md
+
+# Supabase local + test artifacts
+supabase/.branches
+supabase/.temp
+.resume-test.pdf
+
+# Logs
+*.log

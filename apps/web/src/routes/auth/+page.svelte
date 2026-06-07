@@ -33,10 +33,10 @@
 		message = error ? error.message : 'Check your email to confirm your account.';
 	}
 
-	async function signInWithGithub() {
+	async function signInWithGoogle() {
 		message = '';
 		const { error } = await supabase.auth.signInWithOAuth({
-			provider: 'github',
+			provider: 'google',
 			options: {
 				redirectTo: `${page.url.origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`
 			}
@@ -49,7 +49,7 @@
 	<p class="label mb-3">Welcome back</p>
 	<h1 class="mb-8 text-3xl font-bold tracking-tight">Sign in to get hyped.</h1>
 
-	<button onclick={signInWithGithub} class="btn-ghost mb-6 w-full">Continue with GitHub</button>
+	<button onclick={signInWithGoogle} class="btn-ghost mb-6 w-full">Continue with Google</button>
 
 	<div class="mb-6 flex items-center gap-4">
 		<span class="h-px flex-1 bg-line"></span>
