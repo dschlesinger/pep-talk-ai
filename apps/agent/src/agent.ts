@@ -6,6 +6,9 @@
  * all via LiveKit Inference (single LiveKit key). Moss retrieval, the
  * super-hype tool, and end-of-call scoring are layered on in later phases.
  */
+// Load .env before anything reads process.env (the LiveKit worker reads
+// LIVEKIT_* at startup, before our entry() runs).
+import 'dotenv/config';
 import { fileURLToPath } from 'node:url';
 import {
 	cli,
