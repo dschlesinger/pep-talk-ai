@@ -28,12 +28,22 @@ export interface GithubSummary {
 	json: Record<string, unknown>;
 }
 
-/** Build a text + structured summary of a user's public GitHub presence. */
-export async function fetchGithubSummary(githubUrl: string): Promise<GithubSummary | null> {
+/**
+ * Build a text + structured summary of a user's public GitHub presence.
+ * Pass an optional token to lift the unauthenticated rate limit (60 → 5000/hr).
+ */
+export async function fetchGithubSummary(
+	githubUrl: string,
+	token?: string
+): Promise<GithubSummary | null> {
 	const username = parseGithubUsername(githubUrl);
 	if (!username) return null;
 
-	const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'pep-talk-ai' };
+	const headers: Record<string, string> = {
+		Accept: 'application/vnd.github+json',
+		'User-Agent': 'pep-talk-ai'
+	};
+	if (token) headers.Authorization = `Bearer ${token}`;
 	try {
 		const [userRes, reposRes] = await Promise.all([
 			fetch(`https://api.github.com/users/${username}`, { headers }),

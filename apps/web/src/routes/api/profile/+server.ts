@@ -60,7 +60,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	// 2. GitHub summary (optional, best-effort).
 	let githubText: string | null = null;
 	if (githubUrl) {
-		const gh = await fetchGithubSummary(githubUrl);
+		const gh = await fetchGithubSummary(githubUrl, env.GITHUB_TOKEN);
 		if (gh) githubText = gh.text;
 		else warnings.push('Could not fetch that GitHub profile.');
 	}
