@@ -2,26 +2,27 @@
 @plugin '@tailwindcss/typography';
 
 /* ── Design tokens ─────────────────────────────────────────────
-   Vibrant, friendly, modern (Lovable-style): deep plum canvas with a
-   signature purple → pink → orange gradient as the brand accent. */
+   Deep indigo-velvet canvas, electric lime primary accent, with sky /
+   celadon / lobster supporting hues. Brand gradient: purple → sky → lime. */
 @theme {
-	--color-bg: #0c0915;
-	--color-surface: #14101f;
-	--color-surface-2: #1c1530;
-	--color-ink: #f6f1fb;
-	--color-ink-soft: #cfc6df;
-	--color-muted: #9c92b2;
-	--color-faint: #645a7c;
-	--color-line: #241c36;
-	--color-line-2: #342a4c;
+	--color-bg: #0f091b; /* indigo-velvet 950 */
+	--color-surface: #181030;
+	--color-surface-2: #221643;
+	--color-ink: #f0ecf9; /* indigo-velvet 50 */
+	--color-ink-soft: #cabfe0;
+	--color-muted: #9387b0;
+	--color-faint: #5f5480;
+	--color-line: #251a40;
+	--color-line-2: #34265a;
 
-	--color-purple: #a855f7;
-	--color-pink: #ec4899;
-	--color-orange: #fb923c;
-	/* Single-use solid accent (text-accent, dots, focus). */
-	--color-accent: #ec4899;
+	--color-accent: #b6e151; /* pitch-black 400 — lime, primary */
+	--color-accent-strong: #c8e97c; /* pitch-black 300 */
+	--color-purple: #8b64ce; /* indigo-velvet 400 */
+	--color-sky: #65a9cd; /* sky-reflection 400 */
+	--color-celadon: #58dc56; /* celadon 400 */
+	--color-danger: #e05252; /* lobster-pink 400 */
 
-	--gradient-brand: linear-gradient(118deg, #a855f7 0%, #ec4899 52%, #fb923c 100%);
+	--gradient-brand: linear-gradient(118deg, #6e3dc2 0%, #3e93c1 50%, #a4da25 100%);
 
 	--font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
 	--font-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -40,17 +41,17 @@
 		font-family: var(--font-sans);
 		color: var(--color-ink);
 		background-color: var(--color-bg);
-		/* Vibrant, soft glows: purple top-left, pink top-right, orange bottom. */
+		/* Vibrant glows: indigo top-left, sky top-right, lime bottom. */
 		background-image:
-			radial-gradient(40rem 30rem at 8% -5%, rgba(168, 85, 247, 0.22), transparent 60%),
-			radial-gradient(38rem 28rem at 100% 0%, rgba(236, 72, 153, 0.18), transparent 60%),
-			radial-gradient(46rem 34rem at 60% 115%, rgba(251, 146, 60, 0.14), transparent 60%);
+			radial-gradient(40rem 30rem at 8% -5%, rgba(110, 61, 194, 0.26), transparent 60%),
+			radial-gradient(38rem 28rem at 100% 0%, rgba(62, 147, 193, 0.16), transparent 60%),
+			radial-gradient(46rem 34rem at 60% 115%, rgba(164, 218, 37, 0.12), transparent 60%);
 		background-attachment: fixed;
 	}
 
 	::selection {
-		background: var(--color-pink);
-		color: #0c0915;
+		background: var(--color-accent);
+		color: #0f091b;
 	}
 
 	h1,
@@ -61,7 +62,7 @@
 	}
 
 	:focus-visible {
-		outline: 2px solid var(--color-pink);
+		outline: 2px solid var(--color-accent);
 		outline-offset: 2px;
 	}
 }
@@ -90,27 +91,27 @@
 		color: transparent;
 	}
 
-	/* Primary action: the brand gradient fill. */
+	/* Primary action: solid electric lime with dark ink for max contrast. */
 	.btn {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		gap: 0.5rem;
 		border-radius: 999px;
-		background: var(--gradient-brand);
-		color: #fff;
+		background: var(--color-accent);
+		color: #0f091b;
 		font-weight: 600;
 		padding: 0.65rem 1.4rem;
 		border: none;
-		box-shadow: 0 6px 20px -8px rgba(236, 72, 153, 0.6);
+		box-shadow: 0 6px 22px -10px rgba(164, 218, 37, 0.7);
 		transition:
 			transform 0.15s ease,
 			box-shadow 0.2s ease,
-			filter 0.2s ease;
+			background 0.15s ease;
 	}
 	.btn:hover {
-		filter: saturate(1.1) brightness(1.06);
-		box-shadow: 0 10px 30px -8px rgba(236, 72, 153, 0.7);
+		background: var(--color-accent-strong);
+		box-shadow: 0 10px 30px -10px rgba(164, 218, 37, 0.8);
 		transform: translateY(-1px);
 	}
 	.btn:active {
@@ -137,7 +138,7 @@
 			background 0.15s ease;
 	}
 	.btn-ghost:hover {
-		border-color: color-mix(in oklab, var(--color-pink) 50%, var(--color-line-2));
+		border-color: color-mix(in oklab, var(--color-accent) 55%, var(--color-line-2));
 		background: var(--color-surface-2);
 	}
 
@@ -157,8 +158,31 @@
 	}
 	.field:focus {
 		outline: none;
-		border-color: color-mix(in oklab, var(--color-pink) 70%, var(--color-line-2));
-		box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.16);
+		border-color: color-mix(in oklab, var(--color-accent) 70%, var(--color-line-2));
+		box-shadow: 0 0 0 3px rgba(182, 225, 81, 0.16);
+	}
+
+	/* Indeterminate loading spinner: lime arc on a faint track. */
+	.spinner {
+		display: inline-block;
+		width: 1rem;
+		height: 1rem;
+		border-radius: 50%;
+		border: 2px solid var(--color-line-2);
+		border-top-color: var(--color-accent);
+		animation: spin 0.7s linear infinite;
+	}
+}
+
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.spinner {
+		animation-duration: 1.6s;
 	}
 }
 

@@ -29,7 +29,7 @@
 		<span class="text-2xl text-faint">→</span>
 		<span class="gradient-text text-7xl font-semibold">{hypeEnd}</span>
 	</div>
-	<p class="mt-2 text-center text-sm font-medium text-pink">
+	<p class="mt-2 text-center text-sm font-medium text-accent">
 		{delta >= 0 ? '+' : ''}{delta} points
 	</p>
 

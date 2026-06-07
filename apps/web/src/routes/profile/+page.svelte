@@ -103,7 +103,7 @@
 	</form>
 
 	{#if result}
-		<p class="mt-5 text-sm {result.ok ? 'text-accent' : 'text-red-400'}">{result.message}</p>
+		<p class="mt-5 text-sm {result.ok ? 'text-accent' : 'text-danger'}">{result.message}</p>
 		{#each result.warnings as w, i (i)}
 			<p class="mt-1 font-mono text-xs text-muted">! {w}</p>
 		{/each}

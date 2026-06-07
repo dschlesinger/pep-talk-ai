@@ -15,7 +15,7 @@
 	import TranscriptView from '$lib/components/TranscriptView.svelte';
 	import ConfettiBurst from '$lib/components/ConfettiBurst.svelte';
 
-	type Status = 'idle' | 'connecting' | 'live' | 'ended' | 'error';
+	type Status = 'idle' | 'connecting' | 'waiting' | 'live' | 'ended' | 'error';
 	type Turn = { id: string; role: 'user' | 'agent'; text: string; final: boolean };
 
 	let status = $state<Status>('idle');
@@ -24,6 +24,7 @@
 	let hype = $state(30);
 	let burst = $state(0);
 	let lastReason = $state('');
+	let muted = $state(false);
 	let audioContainer = $state<HTMLDivElement | null>(null);
 
 	let room: Room | null = null;
@@ -65,6 +66,7 @@
 	async function start() {
 		status = 'connecting';
 		errorMsg = '';
+		muted = false;
 		try {
 			const res = await fetch('/api/token', { method: 'POST' });
 			if (!res.ok) {
@@ -79,11 +81,19 @@
 			room.on(RoomEvent.Disconnected, () => {
 				status = 'ended';
 			});
+			// The agent worker joins as a remote participant a few seconds after we
+			// connect. We stay in 'waiting' (spinner) until it does, so the UI never
+			// claims Pep is listening before he actually is.
+			room.on(RoomEvent.ParticipantConnected, () => {
+				if (status === 'waiting') status = 'live';
+			});
 			room.registerRpcMethod(RPC_SUPER_HYPE, handleSuperHype);
 
 			await room.connect(serverUrl, token);
 			await room.localParticipant.setMicrophoneEnabled(true);
-			status = 'live';
+			// If the agent raced ahead and is already present, go live immediately;
+			// otherwise wait for ParticipantConnected.
+			status = room.remoteParticipants.size > 0 ? 'live' : 'waiting';
 		} catch (e) {
 			errorMsg = e instanceof Error ? e.message : String(e);
 			status = 'error';
@@ -105,12 +115,17 @@
 			? 'Listening'
 			: status === 'connecting'
 				? 'Connecting'
-				: status === 'ended'
-					? 'Session ended'
-					: status === 'error'
-						? 'Error'
-						: 'Ready'
+				: status === 'waiting'
+					? 'Waking up Pep'
+					: status === 'ended'
+						? 'Session ended'
+						: status === 'error'
+							? 'Error'
+							: 'Ready'
 	);
+
+	// True from the moment the user clicks until Pep is ready to listen.
+	const isPreparing = $derived(status === 'connecting' || status === 'waiting');
 </script>
 
 <ConfettiBurst {burst} />
@@ -126,8 +141,11 @@
 			<button onclick={start} class="btn">
 				{status === 'idle' ? 'Start talking' : 'Start again'}
 			</button>
-		{:else if status === 'connecting'}
-			<span class="font-mono text-sm text-muted">Connecting…</span>
+		{:else if isPreparing}
+			<span class="inline-flex items-center gap-2 font-mono text-sm text-muted">
+				<span class="spinner" aria-hidden="true"></span>
+				{status === 'connecting' ? 'Connecting…' : 'Waking up Pep…'}
+			</span>
 		{:else}
 			<button onclick={stop} class="btn-ghost">End session</button>
 		{/if}
@@ -135,16 +153,22 @@
 
 	<div class="panel p-6">
 		<div class="mb-5 flex items-center gap-2.5">
-			<span
-				class="h-2 w-2 rounded-full {status === 'live'
-					? 'animate-pulse bg-accent shadow-[0_0_10px_var(--color-accent)]'
-					: status === 'error'
-						? 'bg-red-400'
-						: 'bg-faint'}"
-			></span>
+			{#if isPreparing}
+				<span class="spinner" aria-hidden="true"></span>
+			{:else}
+				<span
+					class="h-2 w-2 rounded-full {status === 'live'
+						? 'animate-pulse bg-accent shadow-[0_0_10px_var(--color-accent)]'
+						: status === 'error'
+							? 'bg-red-400'
+							: 'bg-faint'}"
+				></span>
+			{/if}
 			<span class="label">{statusLabel}</span>
 			{#if status === 'live'}
 				<span class="text-sm text-muted">— talk naturally, Pep is listening</span>
+			{:else if status === 'waiting'}
+				<span class="text-sm text-muted">— hang tight, Pep is getting ready</span>
 			{/if}
 		</div>
 
@@ -154,7 +178,7 @@
 			<p class="mt-4 text-sm text-accent">★ {lastReason}</p>
 		{/if}
 		{#if status === 'error'}
-			<p class="mt-4 text-sm text-red-400">{errorMsg}</p>
+			<p class="mt-4 text-sm text-danger">{errorMsg}</p>
 		{/if}
 	</div>
 

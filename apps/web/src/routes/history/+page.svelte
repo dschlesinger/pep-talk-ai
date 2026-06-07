@@ -78,7 +78,7 @@
 						>
 							<input type="hidden" name="id" value={s.id} />
 							<button
-								class="px-2 text-muted transition-colors hover:text-red-400"
+								class="px-2 text-muted transition-colors hover:text-danger"
 								aria-label="Delete session"
 							>
 								✕
@@ -107,7 +107,7 @@
 						<a
 							href={shareUrl(slug)}
 							target="_blank"
-							class="truncate font-mono text-xs text-pink hover:underline">{shareUrl(slug)}</a
+							class="truncate font-mono text-xs text-accent hover:underline">{shareUrl(slug)}</a
 						>
 					</div>
 				{/if}
@@ -123,7 +123,7 @@
 						<div class="mt-3 flex flex-col gap-1.5 rounded-lg bg-bg/60 p-4">
 							{#each transcript as turn, i (i)}
 								<p class="text-sm">
-									<span class={turn.role === 'user' ? 'gradient-text font-medium' : 'text-orange'}>
+									<span class={turn.role === 'user' ? 'gradient-text font-medium' : 'text-sky'}>
 										{turn.role === 'user' ? 'You' : 'Pep'}:
 									</span>
 									<span class="text-ink-soft">{turn.text}</span>

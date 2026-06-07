@@ -25,7 +25,7 @@
 				class="max-w-[80%] rounded-2xl px-3.5 py-2 text-sm {turn.role === 'user'
 					? 'text-white'
 					: 'bg-surface-2 text-ink-soft'} {turn.final ? '' : 'opacity-60'}"
-				style={turn.role === 'user' ? 'background-image: var(--gradient-brand)' : ''}
+				style={turn.role === 'user' ? 'background-color: #58319b' : ''}
 			>
 				{turn.text}
 			</div>
